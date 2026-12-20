@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="时钟">
+<title>时钟</title>
+<style>
+  html, body {
+    margin: 0; padding: 0; height: 100%; overflow: hidden;
+    background: #140a24; color: #f5e9d5;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    -webkit-user-select: none; user-select: none;
+    -webkit-tap-highlight-color: rgba(0,0,0,0);
+  }
+  #wrap { position: absolute; left: 0; right: 0; top: 50%; margin-top: -272px; text-align: center; }
+  #date { font-size: 34px; letter-spacing: 6px; color: #c9a86a; }
+  #time { font-size: 330px; font-weight: 200; line-height: 1.08; }
+  #time span { display: inline-block; width: 0.58em; text-align: center; }
+  #time span.colon { width: 0.30em; color: #e8641c; }
+  #sec { font-size: 42px; color: #e8641c; letter-spacing: 4px; }
+  #bar { width: 420px; height: 4px; margin: 16px auto 0 auto; background: rgba(201,168,106,0.25); border-radius: 2px; }
+  #fill { height: 4px; width: 0; background: #e8641c; border-radius: 2px; }
+  #dots { margin-top: 30px; font-size: 13px; letter-spacing: 10px; color: #6f5b8f; }
+  #dots b { font-weight: normal; opacity: 0.35; }
+  #dots b.on { opacity: 1; color: #e8641c; }
+  #hint { margin-top: 10px; font-size: 15px; letter-spacing: 4px; color: #6f5b8f; opacity: 0.7; }
+  body.night #wrap { opacity: 0.45; }
+  body.light { background: #f3ead9; color: #2b2118; }
+  body.light #date { color: #9a6a2f; }
+  body.light #dots, body.light #hint { color: #b39b72; }
+  body.mono { background: #000000; color: #f2f2f2; }
+  body.mono #date { color: #9a9a9a; }
+  body.mono #time span.colon, body.mono #sec { color: #f2f2f2; }
+  body.mono #fill { background: #f2f2f2; }
+  body.mono #dots, body.mono #hint { color: #555555; }
+  body.mono #dots b.on { color: #f2f2f2; }
+  @media (orientation: portrait) {
+    #wrap { margin-top: -225px; }
+    #time { font-size: 245px; }
+    #date { font-size: 28px; }
+    #sec { font-size: 36px; }
+    #bar { width: 320px; }
+  }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="date">--</div>
+  <div id="time"></div>
+  <div id="sec">--</div>
+  <div id="bar"><div id="fill"></div></div>
+  <div id="dots"><b id="d0">&#9679;</b><b id="d1">&#9679;</b><b id="d2">&#9679;</b></div>
+  <div id="hint">点按屏幕切换配色</div>
+</div>
+<script>
+  var weekdays = ["星期日","星期一","星期二","星期三","星期四","星期五","星期六"];
+  var themes = ["", "light", "mono"];
+  var themeIdx = 0;
+  var lastSec = -1;
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function applyTheme() {
+    var h = new Date().getHours();
+    var night = (h >= 23 || h < 6) ? "night" : "";
+    document.body.className = (themes[themeIdx] + " " + night).replace(/^\s+|\s+$/g, "");
+    for (var i = 0; i < 3; i++) {
+      document.getElementById("d" + i).className = (i === themeIdx) ? "on" : "";
+    }
+  }
+  function tick() {
+    var now = new Date();
+    var s = now.getSeconds();
+    document.getElementById("fill").style.width = ((s + now.getMilliseconds() / 1000) / 60 * 100) + "%";
+    if (s === lastSec) return;
+    lastSec = s;
+    var str = pad(now.getHours()) + ":" + pad(now.getMinutes());
+    var out = "";
+    for (var i = 0; i < str.length; i++) {
+      var ch = str.charAt(i);
+      out += (ch === ":") ? '<span class="colon">:</span>' : "<span>" + ch + "</span>";
+    }
+    document.getElementById("time").innerHTML = out;
+    document.getElementById("sec").innerHTML = pad(s);
+    document.getElementById("date").innerHTML =
+      (now.getMonth() + 1) + "月" + now.getDate() + "日 " + weekdays[now.getDay()];
+    applyTheme();
+    var shift = (now.getMinutes() % 5) - 2;
+    document.getElementById("wrap").style.marginLeft = (shift * 3) + "px";
+  }
+  document.body.onclick = function () {
+    themeIdx = (themeIdx + 1) % themes.length;
+    applyTheme();
+  };
+  tick();
+  setInterval(tick, 200);
+</script>
+</body>
+</html>
